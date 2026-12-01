@@ -296,6 +296,34 @@ else
     print_success "claude-gov launcher already present"
 fi
 
+# /albedo-update: a user-level slash command that re-runs the published update
+# script from inside a session, so new GovCloud pins reach users without them
+# remembering this script exists. Rewritten on every run, so it stays current.
+# Byte-identical to the copy in setup_ccb.ps1 (tests/test_albedo_update_command.py).
+mkdir -p ~/.claude/commands
+cat > ~/.claude/commands/albedo-update.md << 'EOF'
+---
+description: Update this machine's Albedo Claude Code Bedrock setup to the latest release (GovCloud model pins, AWS profiles, plugin marketplace)
+disable-model-invocation: true
+---
+
+Update this machine's Albedo Claude Code Bedrock setup by running Albedo's published update script. It re-applies the latest release: both AWS SSO profiles, `~/.claude/settings.json`, the GovCloud model pins in `~/.claude/gov.settings.json`, the `claude-gov` launcher, this command, and the plugin marketplace. It does not reinstall Claude Code itself; `claude update` does that.
+
+1. Run exactly one of these with the Bash tool, chosen by the OS, with a 10-minute timeout. The command clears the session's AWS variables first, because a `claude-gov` or Claude Desktop session sets them for its own partition and the script must use `~/.aws/config`. If it times out, do not run it again; report the timeout.
+   - macOS or Linux:
+     ```
+     f=$(mktemp /tmp/update_claude_code.XXXXXX) && curl -fsSL https://raw.githubusercontent.com/Albedo-Space-Corp/claude_code/refs/heads/main/update_claude_code.sh -o "$f" && env -u AWS_PROFILE -u AWS_REGION -u AWS_DEFAULT_REGION -u AWS_CONFIG_FILE -u AWS_SHARED_CREDENTIALS_FILE bash "$f" < /dev/null; rc=$?; rm -f "$f"; echo "exit=$rc"
+     ```
+   - Windows (opens a browser for AWS SSO sign-in):
+     ```
+     powershell -NoProfile -ExecutionPolicy Bypass -Command "Remove-Item Env:AWS_PROFILE,Env:AWS_REGION,Env:AWS_DEFAULT_REGION,Env:AWS_CONFIG_FILE,Env:AWS_SHARED_CREDENTIALS_FILE -ErrorAction SilentlyContinue; Set-Item Env:CCB_ASSUME_YES 1; irm https://raw.githubusercontent.com/Albedo-Space-Corp/claude_code/refs/heads/main/update_claude_code.ps1 | iex"
+     ```
+2. Report the outcome: the exit code, every success, warning and error line the script printed, and the `ANTHROPIC_DEFAULT_*_MODEL` values now in `~/.claude/gov.settings.json`. Print nothing else from that file or from `~/.aws`.
+3. Tell the user the new settings apply only to a new session: exit, then start `claude` or `claude-gov` again. If the script says the `claude-gov` launcher was just added, they also need a new terminal or PowerShell window.
+4. If it fails, show the failing lines verbatim and stop. Do not edit settings or AWS files by hand, and do not retry with different flags.
+EOF
+print_success "/albedo-update command written (~/.claude/commands/albedo-update.md)"
+
 # shellcheck source=/dev/null  # path is user-shell dependent, resolved at runtime
 source "$SHELL_RC" 2>/dev/null || true
 

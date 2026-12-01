@@ -147,9 +147,17 @@ safe to re-run.
 irm https://raw.githubusercontent.com/Albedo-Space-Corp/claude_code/refs/heads/main/update_claude_code.ps1 | iex
 ```
 
+**From inside Claude Code:** once you've run the update above, type `/albedo-update` in any
+`claude` or `claude-gov` session to run it again. Start a new session afterwards so the new
+settings load.
+
 **Note:** The `claude_bedrock.sh` wrapper still works if you prefer it.
 
 ## What's New
+
+**v5.7.0, `/albedo-update`.** Type `/albedo-update` in a `claude` or `claude-gov` session to
+update your setup, including new GovCloud models, without looking up the command. Run the
+update command above once to get it; after that the command keeps itself current.
 
 **v5.6.0, Fable in GovCloud.** `claude-gov` can now run Claude Fable 5.2: type `/model fable`
 in a session. Sessions still start on Opus 5.5, and Fable costs about twice as much, so save it
