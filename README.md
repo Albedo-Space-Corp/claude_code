@@ -2,6 +2,21 @@
 
 Run [Claude Code](https://claude.ai/claude-code) using AWS Bedrock infrastructure at Albedo (ITAR compliant).
 
+## Prime Agent setup
+
+**Apple Silicon macOS or x86_64/arm64 Linux:**
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Albedo-Space-Corp/claude_code/refs/heads/main/setup_prime_agent.sh)
+```
+
+Setup installs only what Prime Agent needs. It installs AWS CLI v2 for your user
+under `~/.local` when the CLI is missing or older than 2.9 (no sudo; Linux uses
+apt-get only to add `unzip` if it is missing). It writes the same
+`prod-it01-bedrock` and `gc-prod-it01-bedrock` SSO profiles as Claude and Codex
+setup, signs in to the commercial profile if needed, then runs the Albedo Prime
+Agent installer from its release bucket. It does not install Claude Code or
+Codex. Windows is not supported by Prime Agent.
+
 ## Codex setup
 
 **macOS or Ubuntu/WSL:**
